@@ -1295,13 +1295,14 @@ export function CampaignForm({ campaign, locations, employees, employeeLocations
     const automaticBudget = campaignHeadcountBudget(locationIds, employees, employeeLocations);
     const [budgetOverride, setBudgetOverride] = useState<string | null>(campaign ? String(campaign.base_budget ?? campaign.budget) : null);
     const base = new Date();
+    const nextMonth = new Date(base.getFullYear(), base.getMonth() + 1, 1);
     const defaults = { start: new Date(base.getTime() + 86400000), nomination: new Date(base.getTime() + 8 * 86400000), voting: new Date(base.getTime() + 15 * 86400000), purchase: new Date(base.getTime() + 18 * 86400000) };
     return <section className="admin-card form-card">
       <div className="card-title"><div><p className="section-kicker">CAMPAIGN SETTINGS</p><h2>{campaign ? "編輯本期活動" : "建立本期活動"}</h2></div>{campaign && <span className={`status-pill ${phaseOf(campaign)}`}>{phaseLabel(phaseOf(campaign))}</span>}</div>
       <form onSubmit={onSubmit}>
         <input type="hidden" name="id" value={campaign?.id ?? ""}/>
         <div className="form-grid">
-          <label><span>活動名稱</span><input required name="label" defaultValue={campaign?.label ?? `${base.getFullYear()} 年 ${base.getMonth() + 2} 月零食共選`}/></label>
+          <label><span>活動名稱</span><input required name="label" defaultValue={campaign?.label ?? `${nextMonth.getFullYear()} 年 ${nextMonth.getMonth() + 1} 月零食共選`}/></label>
           <div className="location-field"><span>活動適用地點</span><LocationPicker locations={locations} selected={locationIds} onChange={ids => { setLocationIds(ids); setBudgetOverride(null); }}/><small>可複選；屬於任一所選地點的同仁都能參與，且只會看到適用商品。</small></div>
           <label className="campaign-description-field"><span>活動說明</span><textarea name="description" maxLength={1000} rows={4} defaultValue={campaign?.description ?? ""} placeholder="例如：本期以低糖、獨立包裝為主。"/><small>會醒目顯示在員工首頁。</small></label>
           <label className="campaign-budget-field"><span>每期預算金額</span><div className="input-prefix"><i>NT$</i><input required name="budget" type="number" min="0" step="1" inputMode="numeric" value={budgetOverride ?? automaticBudget.budget} onChange={event => setBudgetOverride(event.target.value)} aria-label="每期預算金額" onFocus={e => e.currentTarget.select()} onWheel={e => e.currentTarget.blur()}/></div><small>所選地點啟用同仁 {automaticBudget.count} 人 × NT$ 50＝NT$ {automaticBudget.budget.toLocaleString("zh-TW")}；跨地點同仁只計一次，不包含上期結轉。預設依人數帶入，可手動修改；切換地點會重新計算。</small></label>
